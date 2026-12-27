@@ -1,5 +1,5 @@
-// Set this to the predictor's GitHub address once the repo is public. The "See the code" links stay hidden until then.
-const REPO = "";
+// The predictor's GitHub address. If this is empty, the "See the code" links are left out.
+const REPO = "https://github.com/theolumayowa10/epl-predictor";
 
 const $ = id => document.getElementById(id);
 const pct = v => Math.round(v * 100) + "%";

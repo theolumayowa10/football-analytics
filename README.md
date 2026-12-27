@@ -16,7 +16,7 @@ A static site with no build step: plain HTML, CSS and JavaScript.
 
 **Add a project:** copy an `<article>` in `index.html` and give it a link.
 
-**Show the code link:** set `REPO` at the top of `site.js`.
+**Change the code link:** edit `REPO` at the top of `site.js`.
 
 **Update the forecasts:** replace `predictor/data.json` with a newer copy from the predictor project.
 

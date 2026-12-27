@@ -1,12 +1,15 @@
-// The predictor's GitHub address. If this is empty, the "See the code" links are left out.
-const REPO = "https://github.com/theolumayowa10/epl-predictor";
+// GitHub address of each project. Where one is empty, its "See the code" links are left out.
+const REPOS = {
+  predictor: "https://github.com/theolumayowa10/epl-predictor",
+  players: "https://github.com/theolumayowa10/player-replacement-model",
+};
 
 const $ = id => document.getElementById(id);
 const pct = v => Math.round(v * 100) + "%";
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const observers = [];
 
-document.querySelectorAll("[data-repo]").forEach(a => { if (REPO) { a.href = REPO; a.hidden = false; } else a.remove(); });
+document.querySelectorAll("[data-repo]").forEach(a => { const url = REPOS[a.dataset.repo]; if (url) { a.href = url; a.hidden = false; } else a.remove(); });
 
 // Draws an SVG at its real width, and again whenever that width changes.
 function chart(id, height, draw) {
@@ -24,7 +27,19 @@ function chart(id, height, draw) {
   observers.push(ro);
 }
 
-// Live forecast: the same Poisson model as the Python project, using the predictor's own data file.
+// One row per estimate: a dot with its 95% interval. rows: [label, note, value, low, high]
+function ranges(id, rows, [from, to], step, axis) {
+  const ticks = [];
+  for (let k = Math.ceil(from / step - 1e-9); k * step <= to + 1e-9; k++) ticks.push(k * step);
+  chart(id, () => 68 + rows.length * 58, (w, h) => {
+    const L = Math.max(...rows.map(r => r[0].length)) * 7.6 + 14, X = v => L + (v - from) / (to - from) * (w - L - 20), y = i => 34 + i * 58;
+    return ticks.map(v => { const n = Math.round(v * 100); return `<line x1="${X(v)}" x2="${X(v)}" y1="6" y2="${h - 48}" stroke="${n ? "var(--line)" : "var(--ink)"}" stroke-width="${n ? 1 : 2}"/><text x="${X(v)}" y="${h - 26}" text-anchor="middle">${n > 0 ? "+" : ""}${n}%</text>`; }).join("")
+      + rows.map((r, i) => `<text x="0" y="${y(i) + (r[1] ? 0 : 5)}" style="fill:var(--ink)">${esc(r[0])}</text><text x="0" y="${y(i) + 17}">${esc(r[1])}</text><line x1="${X(r[3])}" x2="${X(r[4])}" y1="${y(i)}" y2="${y(i)}" stroke="var(--mark)" stroke-width="4"/><circle cx="${X(r[2])}" cy="${y(i)}" r="8" fill="var(--ball)" stroke="var(--bg)" stroke-width="2"/>`).join("")
+      + `<text x="${(L + w - 20) / 2}" y="${h - 4}" text-anchor="middle">${esc(axis)}</text>`;
+  });
+}
+
+// Forecast board: the same Poisson model as the Python project, using the predictor's own data file.
 async function board() {
   if (!$("g")) return;
   const data = await (await fetch("predictor/data.json")).json();
@@ -64,6 +79,7 @@ async function board() {
 }
 
 async function results() {
+  if (!$("cal") && !$("models")) return;
   const d = await (await fetch("results.json")).json();
   chart("cal", w => Math.min(w, 520), (w, h) => {
     const X = v => 44 + v * (w - 60), Y = v => h - 48 - v * (h - 64), t = [0, .25, .5, .75, 1];
@@ -78,13 +94,17 @@ async function results() {
   }
   if ($("fav")) $("fav").innerHTML = d.favourite.map(f => `<div class="bar"><span>${esc(f[0])}</span><i style="--w:${100 * f[2]}%"></i><span>${pct(f[2])}</span></div>`).join("");
   if ($("conf")) $("conf").innerHTML = d.confusion.map((r, i) => `<tr><th scope="row">${["Home win", "Draw", "Away win"][i]}</th>${r.map((v, j) => `<td class="${i === j ? "ok" : ""}">${v.toLocaleString("en-GB")}</td>`).join("")}</tr>`).join("");
-  chart("bets", () => 300, (w, h) => {
-    const X = v => 88 + (v + .32) / .44 * (w - 108), y = i => 34 + i * 58;
-    return [-.3, -.2, -.1, 0, .1].map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="6" y2="${h - 48}" stroke="${v ? "var(--line)" : "var(--ink)"}" stroke-width="${v ? 1 : 2}"/><text x="${X(v)}" y="${h - 26}" text-anchor="middle">${v > 0 ? "+" : ""}${Math.round(v * 100)}%</text>`).join("")
-      + d.bets.map((b, i) => `<text x="0" y="${y(i)}" style="fill:var(--ink)">${+b[0] ? "Over " + pct(+b[0]) : "Any edge"}</text><text x="0" y="${y(i) + 17}">${b[1].toLocaleString("en-GB")} bets</text><line x1="${X(b[3])}" x2="${X(b[4])}" y1="${y(i)}" y2="${y(i)}" stroke="var(--mark)" stroke-width="4"/><circle cx="${X(b[2])}" cy="${y(i)}" r="8" fill="var(--ball)" stroke="var(--bg)" stroke-width="2"/>`).join("")
-      + `<text x="${X(-.1)}" y="${h - 4}" text-anchor="middle">Return per bet</text>`;
-  });
+  ranges("bets", d.bets.map(b => [+b[0] ? "Over " + pct(+b[0]) : "Any edge", b[1].toLocaleString("en-GB") + " bets", b[2], b[3], b[4]]), [-.32, .12], .1, "Return per bet");
+}
+
+async function players() {
+  if (!$("contracts")) return;
+  const d = await (await fetch("players.json")).json();
+  ranges("contracts", d.contracts, [-.55, .1], .2, "Effect on the fee");
+  ranges("forward", d.forward, [-.12, .28], .1, "Less error than repeating last season");
+  if ($("same")) $("same").innerHTML = d.same_player.map((r, i) => `<div class="bar ${i === 2 ? "hi" : ""}"><span>${esc(r[0])}</span><i style="--w:${100 * r[1]}%"></i><span>${pct(r[1])}</span></div>`).join("");
 }
 
 board().catch(() => { $("gn").textContent = "The forecast could not load. Refresh the page to try again."; });
 results().catch(e => console.error(e));
+players().catch(e => console.error(e));

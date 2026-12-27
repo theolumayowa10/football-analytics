@@ -1,0 +1,106 @@
+{
+ "contracts": [
+  [
+   "Under 1 year",
+   "293 sales",
+   -0.4449,
+   -0.5169,
+   -0.3708
+  ],
+  [
+   "1 to 2 years",
+   "296 sales",
+   -0.2376,
+   -0.3046,
+   -0.1566
+  ],
+  [
+   "2 to 3 years",
+   "222 sales",
+   -0.1049,
+   -0.2057,
+   0.0332
+  ]
+ ],
+ "forward": [
+  [
+   "Non-penalty xG",
+   "",
+   0.1413,
+   0.0281,
+   0.252
+  ],
+  [
+   "Expected assists",
+   "",
+   0.1218,
+   -0.0133,
+   0.2635
+  ],
+  [
+   "Key passes",
+   "",
+   0.0672,
+   -0.0072,
+   0.1387
+  ],
+  [
+   "Interceptions",
+   "",
+   0.0396,
+   -0.0886,
+   0.1538
+  ],
+  [
+   "Aerials won",
+   "",
+   -0.0108,
+   -0.0967,
+   0.0781
+  ]
+ ],
+ "same_player": [
+  [
+   "By chance",
+   0.0072
+  ],
+  [
+   "Standard distance",
+   0.4509
+  ],
+  [
+   "Learned style metric",
+   0.5376
+  ]
+ ],
+ "moves": [
+  [
+   "Projection",
+   "",
+   0.1197,
+   0.0873,
+   0.1515
+  ],
+  [
+   "Projection + club style",
+   "",
+   0.139,
+   0.1028,
+   0.1736
+  ],
+  [
+   "Projection + league",
+   "",
+   0.126,
+   0.0933,
+   0.1583
+  ],
+  [
+   "Projection + club style + league",
+   "",
+   0.1421,
+   0.1064,
+   0.1765
+  ]
+ ]
+}

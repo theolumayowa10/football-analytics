@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player replacement case study</title>
+<meta name="claude:search" content="Case study of a football player replacement model: the question, how each part was tested on real transfers, what contract length does to a fee, and the known limits, with charts. Dark green header and a two-column reading layout. Also called a project write-up or scouting model report.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How a football player replacement model was built and tested on 173 real transfers and 918 past sales.">
+<meta property="og:title" content="Case study: replacing a player who leaves">
+<meta property="og:description" content="A model that ranks replacements for a departing player, tested on 173 real transfers and 918 past sales.">
+<meta property="og:image" content="https://theolumayowa10.github.io/football-analytics/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..115,400..700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the case study</a>
+<header class="pitch">
+<svg class="lines" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M1210 -40H900V460H1210M1210 90H1070V330H1210M900 110A120 120 0 0 0 900 310"/><circle cx="970" cy="210" r="5" fill="#fff" fill-opacity=".085"/></svg>
+<nav aria-label="Main"><a class="me" href="index.html">Mayowa Oluyole</a><a href="index.html#projects">Projects</a><a href="index.html#approach">Approach</a><a href="#contact">Contact</a></nav>
+<div class="band" style="padding-top:clamp(28px,5vw,64px)"><div class="in"><h1 style="max-width:21ch">When a player leaves, who should replace them?</h1>
+<p style="font-size:19px;margin:1.1em 0 0;max-width:58ch;color:#d5e3db">A model can narrow 1,396 players to a list worth watching. It was 14% closer than last season's numbers for players who changed club, but it cannot make the signing decision.</p>
+<div class="acts"><a class="btn go" href="index.html#players">Back to the project</a><a class="btn" data-repo="players" hidden>See the code</a></div></div></div>
+</header>
+<main class="band" id="text"><div class="in">
+<div class="prose">
+<section><h2>What I built</h2><div>
+<p>Pick a club and the player leaving. The model ranks replacements from Europe's top five leagues by how alike they play and what they should produce at that club, then shows market value, contract and a likely fee range. Filters cover value, age, contract, league, foot and height.</p>
+<p>The rankings, projections and fees come from statistical models. A language model is only an optional extra for writing up a shortlist, and it is not allowed to type a statistic itself.</p>
+</div></section>
+<section><h2>Results</h2><div>
+<div class="facts" style="margin-top:4px">
+<div><b>14%</b><span>less error than assuming a player repeats last season, on 173 players who changed club (95% interval 11% to 18%)</span></div>
+<div><b>54%</b><span>of those players found among the 10 closest of 1,396 after their move, against 45% for standard distance and 1% by chance</span></div>
+<div><b>11%</b><span>less error on later fees when the contract is known, on 290 sales from 2020 to 2022 (7% to 14%)</span></div></div>
+</div></section>
+</div>
+<div class="two top wide">
+<figure><figcaption><h3>The learned metric recognises more players after a move</h3><span class="small">Share of 173 players who changed club and were found among the 10 closest of 1,396 a season later.</span></figcaption><div id="same"></div></figure>
+<figure><figcaption><h3>Shorter contracts mean lower fees</h3><span class="small">Fee compared with a player of the same value and age who has over three years left. Lines are 95% intervals.</span></figcaption><svg id="contracts" role="img" aria-label="Effect of years left on the fee: under one year 44% lower, one to two years 24% lower, two to three years 10% lower with an interval that includes no effect"></svg></figure>
+</div>
+<div class="prose">
+<section><h2>Testing "similar" without labels</h2><div>
+<p>Nobody publishes a list of which players are truly alike, so I used a test with a known answer: a good style profile should recognise the same player a year later. The metric compares 28 statistics and learns to trust the ones that stay stable for a player from season to season.</p>
+</div></section>
+<section><h2>Predicting output at a new club</h2><div>
+<p>A replacement model is only useful if it is right about players who move, so that is what it is scored on. Output at the new club is the player's projection, plus part of the gap in style between the two clubs, plus a shift for the league. Each player is left out of the model that predicts their move.</p>
+<p>The projection alone cut error by 12%. Club style added about two points. The league shift on its own was not a certain gain.</p>
+</div></section>
+<section><h2>What a contract is worth</h2><div>
+<p>The fee model uses 918 permanent sales by clubs in the big five leagues from 2014 to 2022. Contract lengths come from squad files published before each sale, because today's listings only show today's contract.</p>
+<p>Extensions are a different story. Players who sign one gain about 39% in market value that year against similar players, but their value was already growing 15% faster the year before. Clubs extend players who are improving, so the contract cannot take all the credit.</p>
+</div></section>
+</div>
+<div class="two wide">
+<figure><figcaption><h3>On this season's matches, only one gain is clear so far</h3><span class="small">114 Premier League players over the first 17 rounds of 2026/27, which no model had seen. Lines are 95% intervals; right of zero is better than repeating last season.</span></figcaption><svg id="forward" role="img" aria-label="Error reduction on 2026/27 matches: non-penalty xG 14%, expected assists 12%, key passes 7%, interceptions 4%, aerials won minus 1%. Only the non-penalty xG interval stays above zero."></svg></figure>
+<div><p class="lead" style="margin-top:0">This is the hardest test, because the season is still being played.</p><p>Non-penalty expected goals beat the simple rule by 14%, with an interval of 3% to 25%. The other four statistics could still turn out to be no better than repeating last season. Three more could not be tested, because this season's source leaves them out or counts them differently.</p></div>
+</div>
+<div class="prose">
+<section><h2>The data</h2><div>
+<p>Match statistics cover outfield players with at least 900 league minutes: 1,383 in 2024/25 and 1,396 in 2025/26. Market values and contracts are Transfermarkt's published figures. They are estimates, and no public source can confirm what a club would accept.</p>
+<p>A value is attached only when name, birth year and club all agree. The player data belongs to its sources, so this page shows only summary results.</p>
+</div></section>
+<section><h2>What it cannot do</h2><div>
+<ul><li>It does not decide a signing, agree a fee, or judge fitness or character.</li><li>It has seen one summer and winter of moves. Players who moved and then played under 900 minutes are missing, so it is optimistic about moves that fail.</li><li>Fee ranges are wide. The 80% range runs from about half the middle estimate to double it, and leaves out release clauses, wages and rival bidders.</li><li>Style matches are weaker for players who changed club (54%) than for all returning players (71%), because a team's style shows up in its players' numbers.</li><li>Real breakouts are under-projected, because standout players are pulled toward the average for their role.</li></ul>
+</div></section>
+<section><h2>Built with</h2><div>
+<p>Python, pandas, scikit-learn, FastAPI, JavaScript, pytest and GitHub Actions. Tests cover the data joins, the search limits and agreement between the Python and JavaScript versions of the ranking.</p>
+<p class="small">Data: m-mahadi/top5-football-dataset, FPL-Core-Insights, transfermarkt-datasets, pl-catalogue and eddwebster/football_analytics on GitHub, drawing on FBref, Understat, SofaScore, SoFIFA and Transfermarkt.</p>
+</div></section>
+</div>
+</div></main>
+<footer class="band end" id="contact"><div class="in">
+<h2>Working on a football data problem?</h2>
+<p class="lead">Message me on LinkedIn, or look through the rest of my work.</p>
+<div class="acts"><a class="btn go" style="color:#1d0d03" href="https://www.linkedin.com/in/mayowa-oluyole-a2208a193/">Message on LinkedIn</a><a class="btn" style="color:var(--chalk)" href="https://github.com/theolumayowa10">GitHub</a><a class="btn" style="color:var(--chalk)" href="https://www.datascienceportfol.io/theolumayowa">Full data portfolio</a></div>
+<p class="small">Independent project, not affiliated with the Premier League or any club. Forecasts are statistics, not betting advice.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

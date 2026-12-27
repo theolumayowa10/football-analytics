@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Mayowa Oluyole, football analytics and ML</title>
-<meta name="claude:search" content="Portfolio website for a football analytics and machine learning practitioner. Visitors try a Premier League score forecast, read the tested results of the prediction project, open its case study and find contact links. Dark green pitch header with chalk lines and an orange accent. Also called a data science portfolio or personal site.">
+<meta name="claude:search" content="Portfolio website for a football analytics and machine learning practitioner. Visitors try a Premier League score forecast, read the tested results of the match prediction and player replacement projects, open their case studies and find contact links. Dark green pitch header with chalk lines and an orange accent. Also called a data science portfolio or personal site.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Football analytics and machine learning projects by Mayowa Oluyole, including a Premier League prediction system tested on 2,827 matches.">
+<meta name="description" content="Football analytics and machine learning projects by Mayowa Oluyole, including a Premier League prediction system and a player replacement model, both tested on real outcomes.">
 <meta property="og:title" content="Mayowa Oluyole: football analytics and machine learning">
-<meta property="og:description" content="A Premier League prediction system tested on 2,827 matches, with a forecast you can try.">
+<meta property="og:description" content="A Premier League prediction system and a player replacement model, both tested on real outcomes.">
 <meta property="og:image" content="https://theolumayowa10.github.io/football-analytics/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
@@ -23,8 +23,8 @@
 <div class="band" style="padding-block:0"><div class="in hero">
 <div>
 <h1>Football analytics and machine learning, tested on real matches</h1>
-<p>I'm Mayowa Oluyole, a data analyst based in Nigeria working in Python, SQL and Power BI. I build models that forecast football, then check them against results they have never seen.</p>
-<div class="acts"><a class="btn go" href="case-study.html">Read the case study</a><a class="btn" href="predictor/index.html">Open the predictor</a></div>
+<p>I'm Mayowa Oluyole, a data analyst based in Nigeria working in Python, SQL and Power BI. I build models that forecast matches and player output, then check them against results they have never seen.</p>
+<div class="acts"><a class="btn go" href="#projects">See the projects</a><a class="btn" href="predictor/index.html">Open the predictor</a></div>
 </div>
 <section class="board" aria-label="Premier League score forecast">
 <div class="pick"><label for="h">Home<select id="h"></select></label><span>v</span><label for="a">Away<select id="a"></select></label></div>
@@ -46,23 +46,37 @@
 <div><b>5</b><span>models and an ensemble compared. A Poisson regression, one of the simplest, won</span></div>
 </div>
 <p>Bet365's odds were still more accurate on the matches where both could be compared, and simulated betting showed no evidence of profit. The case study covers both.</p>
-<div class="acts"><a class="btn go" href="case-study.html">Read the case study</a><a class="btn" data-repo hidden>See the code</a></div>
+<div class="acts"><a class="btn go" href="case-study.html">Read the case study</a><a class="btn" data-repo="predictor" hidden>See the code</a></div>
 </div>
 <figure><figcaption><h3>When it says 65%, it happens about 62% of the time</h3><span class="small">Forecast chance against how often it happened, for every home win, draw and away win in the hold-out seasons. Bigger dots hold more forecasts, and the line is perfect calibration.</span></figcaption><svg id="cal" role="img" aria-label="Calibration chart: observed frequency stays close to the forecast chance at every level"></svg></figure>
 </div></section>
-<section class="band soft"><div class="in">
+<section class="band soft" id="players"><div class="in two">
+<div>
+<h2>Player replacement model</h2>
+<p class="lead">Pick a club and the player leaving. The model ranks replacements from Europe's top five leagues by how alike they play and what they should produce at that club, with a likely fee range.</p>
+<div class="facts">
+<div><b>14%</b><span>less error than repeating last season's numbers, on 173 players who changed club</span></div>
+<div><b>54%</b><span>of those players recognised at their new club among the 10 closest of 1,396. Standard distance managed 45%</span></div>
+<div><b>918</b><span>past sales used to measure how contract length moves the fee</span></div>
+</div>
+<p>Fee ranges are wide, and players who moved but then rarely played are not in the test, so the results are a little optimistic.</p>
+<div class="acts"><a class="btn go" href="player-replacement.html">Read the case study</a><a class="btn" data-repo="players" hidden>See the code</a></div>
+</div>
+<figure><figcaption><h3>A contract in its last year cuts the fee by about 44%</h3><span class="small">Fee compared with a player of the same value and age who has over three years left. Dots are estimates and lines are 95% intervals.</span></figcaption><svg id="contracts" role="img" aria-label="Effect of years left on the fee: under one year 44% lower, one to two years 24% lower, two to three years 10% lower with an interval that includes no effect"></svg></figure>
+</div></section>
+<section class="band"><div class="in">
 <h2>More machine learning work</h2>
 <div class="rows">
 <article><h3>Loan default prediction for a Nigerian digital lender</h3><div><p>Predicts which returning customers will miss repayment and turns that into an approval policy. On 874 held-out loans, declining the riskiest 18% of applicants raised expected profit by 18%.</p><p><a href="https://github.com/theolumayowa10/loan-default-nigeria">Code</a> &nbsp; <a href="https://mtolu-loan-default.streamlit.app">Live demo</a></p></div></article>
 <article><h3>Forecasting Nigerian food prices by market</h3><div><p>Monthly forecasts one, three and six months ahead for five staples. At three to six months, gradient boosting improved maize and garri forecasts by 5 to 16%. Elsewhere, simple benchmarks were as good, and the project says so.</p><p><a href="https://github.com/theolumayowa10/nga-food-forecast">Code</a></p></div></article>
 </div></div></section>
-<section class="band" id="approach"><div class="in">
+<section class="band soft" id="approach"><div class="in">
 <h2>How I test a football model</h2>
 <div class="rows">
-<div class="r"><h3>Use only what was known before kick-off</h3><p>History is replayed one match day at a time. Automated tests overwrite future results and confirm that no earlier input changes.</p></div>
-<div class="r"><h3>Score the probabilities as well as the picks</h3><p>Models are selected on log loss, which punishes false confidence. A pick can be right for the wrong reasons, but a probability has to hold up over thousands of matches.</p></div>
-<div class="r"><h3>Compare with something hard to beat</h3><p>Every model faces a no-skill baseline and Bet365's pre-match odds. Beating the first is expected. The second shows how much is left to learn.</p></div>
-<div class="r"><h3>Report what did not work</h3><p>The ensemble lost to a simpler model, and the predictor has never made a draw its likeliest result in the hold-out seasons. Both are in the write-up.</p></div>
+<div class="r"><h3>Use only what was known at the time</h3><p>Match history is replayed one day at a time, and automated tests confirm that later results never change an earlier input. In the player model, each player is left out of the model that predicts their move.</p></div>
+<div class="r"><h3>Score the probabilities as well as the picks</h3><p>Match models are selected on log loss, which punishes false confidence. A pick can be right for the wrong reasons, but a probability has to hold up over thousands of matches.</p></div>
+<div class="r"><h3>Compare with something hard to beat</h3><p>Match forecasts face a no-skill baseline and Bet365's pre-match odds. Player projections face the simple rule that a player repeats last season, which is harder to beat than it sounds.</p></div>
+<div class="r"><h3>Report what did not work</h3><p>The ensemble lost to a simpler model, and the predictor has never made a draw its likeliest result in the hold-out seasons. Adjusting players for their new league added little that could be proved. The write-ups say so.</p></div>
 </div></div></section>
 </main>
 <footer class="band end" id="contact"><div class="in">

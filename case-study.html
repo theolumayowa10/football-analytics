@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predictor case study</title>
+<meta name="claude:search" content="Case study of a Premier League match prediction project: the data, how leakage was prevented, how six models compared, the comparison with bookmaker odds and the known limits, with charts. Dark green header and a single reading column. Also called a project write-up or technical report.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How a Premier League prediction system was built and tested on 2,827 matches, and where a bookmaker still beats it.">
+<meta property="og:title" content="Case study: forecasting the Premier League">
+<meta property="og:description" content="A Premier League prediction system tested on 2,827 matches, with a live forecast you can try.">
+<meta property="og:image" content="https://theolumayowa10.github.io/football-analytics/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..115,400..700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the case study</a>
+<header class="pitch">
+<svg class="lines" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M1210 -40H900V460H1210M1210 90H1070V330H1210M900 110A120 120 0 0 0 900 310"/><circle cx="970" cy="210" r="5" fill="#fff" fill-opacity=".085"/></svg>
+<nav aria-label="Main"><a class="me" href="index.html">Mayowa</a><a href="index.html#projects">Projects</a><a href="index.html#approach">Approach</a><a href="#contact">Contact</a></nav>
+<div class="band" style="padding-top:clamp(28px,5vw,64px)"><div class="in"><h1 style="max-width:21ch">Can public match data forecast football well enough to be trusted?</h1>
+<p style="font-size:19px;margin:1.1em 0 0;max-width:58ch;color:#d5e3db">Yes, if you want honest probabilities. A Poisson goals model beat four rival models and an ensemble over 2,827 matches, but Bet365 is still ahead of it.</p>
+<div class="acts"><a class="btn go" href="predictor/index.html">Open the predictor</a><a class="btn" data-repo hidden>See the code</a></div></div></div>
+</header>
+<main class="band" id="text"><div class="in">
+<div class="prose">
+<section><h2>What I built</h2><div>
+<p>A system that turns match data going back to 2000 into probabilities for every Premier League fixture: win, draw or loss, expected goals, likely scores, over 2.5 goals, both teams to score, half-time and clean sheets. Every forecast comes with its evidence, and every accuracy figure below comes from matches the model had not seen.</p>
+</div></section>
+<section><h2>Results</h2><div>
+<div class="facts" style="margin-top:4px">
+<div><b>52.7%</b><span>of results called correctly over 2,827 matches from 2019-20 to 26 December 2026, against 43.4% for always picking a home win</span></div>
+<div><b>0.982</b><span>log loss, where lower is better, against 1.073 for the historical base rate</span></div>
+<div><b>1.0</b><span>percentage point average gap between forecast and what happened</span></div>
+<div><b>0.968</b><span>log loss for Bet365 on the 2,587 matches with odds, against 0.979 for the model</span></div></div>
+<p>The model has real skill, and its probabilities can be taken close to face value. The bookmaker is still better, by more than chance would explain, and there is no evidence of a betting profit.</p>
+</div></section>
+</div>
+<div class="two top wide">
+<figure><figcaption><h3>It never makes a draw the likeliest result</h3><span class="small">Rows are what happened, columns what the model thought likeliest. Correct calls are shaded.</span></figcaption><table><thead><tr><th>Actual</th><th>Home win</th><th>Draw</th><th>Away win</th></tr></thead><tbody id="conf"></tbody></table><p class="small" style="margin-top:14px">Draws still get realistic chances, usually 20 to 30%. They are just rarely the single likeliest of the three.</p></figure>
+<figure><figcaption><h3>No evidence of a betting profit</h3><span class="small">Simulated flat bets at Bet365 odds, by the edge the model needed before betting. Lines show 95% intervals, and all of them include a loss.</span></figcaption><svg id="bets" role="img" aria-label="Simulated return per bet: minus 0.6% at any edge, plus 0.4% over 5%, minus 4.2% over 10%, minus 14.4% over 20%. Every interval includes a loss."></svg></figure>
+</div>
+<div class="prose">
+<section><h2>The data</h2><div>
+<p>Results, shots, corners, expected goals and odds come from several public sources that name teams differently and sometimes disagree. The pipeline matches them, checks them against each other and records what it rejects. It threw out seven expected-goals rows that had been captured before the match finished.</p>
+<p>Older seasons have no measured expected goals. For those I estimate it from shots and corners, using only earlier seasons to fit the estimate, and label it as an estimate everywhere it appears.</p>
+</div></section>
+<section><h2>Keeping the future out</h2><div>
+<p>The easiest way to fake a good football model is to let it see information from after kick-off. Here, history is replayed one match day at a time: all features for a day are read first, and only then are that day's results added. The same code produces historical and current features. An automated test rewrites future results and confirms that no earlier feature changes.</p>
+</div></section>
+<section><h2>The machine learning</h2><div>
+<p>I compared logistic regression, random forest, XGBoost, Poisson regression, an Elo model and a calibrated ensemble of all five. The first three use 71 features covering form, expected goals, venue, streaks, rest, league position and opponent strength.</p>
+<ul><li><b>Walk-forward validation.</b> Models are refitted every half season on earlier matches only. There are no random splits.</li><li><b>Separate seasons for choosing and testing.</b> Settings and the final model were chosen on 2012-13 to 2018-19. Later seasons were kept for the test.</li><li><b>Log loss, not accuracy, picks the winner.</b> Accuracy ignores how confident a forecast is.</li></ul>
+<p style="margin-top:1em">Poisson regression won. It models each side's goals from attack and defence ratings, the Elo gap and home advantage. It also produces a full grid of scores, so every market shown for a match agrees with the others.</p>
+</div></section>
+</div>
+<div class="two top wide">
+<figure><figcaption><h3>The Poisson goals model came out ahead</h3><span class="small">Reduction in log loss against always forecasting the historical averages. 2,827 hold-out matches; higher is better.</span></figcaption><div id="models"></div></figure>
+<figure><figcaption><h3>It is most reliable when there is a clear favourite</h3><span class="small">Share of results called correctly, grouped by the chance given to the favourite.</span></figcaption><div id="fav"></div></figure>
+</div>
+<div class="prose">
+<section><h2>The product</h2><div>
+<p>A five-page Streamlit app covers fixtures, forecasts, teams, model performance and prediction history. The chosen model also runs entirely in the browser through a JavaScript version. A test confirms that it matches the Python model for all 380 team pairings.</p>
+<p>Forecasts are stored with a timestamp before kick-off and scored once the result arrives.</p>
+</div></section>
+</div>
+<figure class="shot"><img src="app-predictor.jpg" width="1360" height="1330" loading="lazy" alt="The match predictor page of the app, showing chances for Crystal Palace v Arsenal, goal markets, what moves the model and the evidence behind the forecast"></figure>
+<div class="prose">
+<section><h2>What it cannot do</h2><div>
+<ul><li>It does not know about injuries, suspensions, transfers, line-ups or a new manager.</li><li>It almost never makes a draw the likeliest result, although it gives draws realistic probabilities, usually 20% to 30%.</li><li>A few rating settings were adjusted after I had seen a first full backtest. The choice used only the development seasons, and the test score barely moved, from 0.9820 to 0.9822.</li></ul>
+</div></section>
+<section><h2>What I would do next</h2><div>
+<p>Add line-ups and a licensed injury history, then test whether they close the gap to the bookmaker. The odds already reflect that news, and this model does not.</p>
+</div></section>
+<section><h2>Built with</h2><div>
+<p>Python, pandas, scikit-learn, XGBoost, statsmodels, Streamlit, Plotly, SQLite, JavaScript, pytest and GitHub Actions.</p>
+<p class="small">Data: football-data.co.uk through datasets/football-datasets, FPL-Core-Insights, Fantasy-Premier-League and Club-Football-Match-Data on GitHub.</p>
+</div></section>
+</div>
+</div></main>
+<footer class="band end" id="contact"><div class="in">
+<h2>Working on a football data problem?</h2>
+<p class="lead">Message me on LinkedIn, or look through the rest of my work.</p>
+<div class="acts"><a class="btn go" style="color:#1d0d03" href="https://www.linkedin.com/in/mayowa-oluyole-a2208a193/">Message on LinkedIn</a><a class="btn" style="color:var(--chalk)" href="https://github.com/theolumayowa10">GitHub</a><a class="btn" style="color:var(--chalk)" href="https://www.datascienceportfol.io/theolumayowa">Full data portfolio</a></div>
+<p class="small">Independent project, not affiliated with the Premier League or any club. Forecasts are statistics, not betting advice.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

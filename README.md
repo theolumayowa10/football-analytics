@@ -1,0 +1,23 @@
+# Football analytics portfolio
+
+A static site with no build step: plain HTML, CSS and JavaScript.
+
+| File | What it is |
+|---|---|
+| `index.html` | Home page |
+| `case-study.html` | Premier League predictor case study |
+| `predictor/` | The browser version of the predictor, with its data |
+| `results.json` | Backtest summary behind the charts |
+| `site.js`, `styles.css` | Forecast board, charts and design |
+
+**Preview:** `python -m http.server`, then open http://localhost:8000.
+
+**Publish:** in the repository's Settings, open Pages and choose "Deploy from a branch", `main`, `/ (root)`.
+
+**Add a project:** copy an `<article>` in `index.html` and give it a link.
+
+**Show the code link:** set `REPO` at the top of `site.js`.
+
+**Update the forecasts:** replace `predictor/data.json` with a newer copy from the predictor project.
+
+The forecasts are statistics, not betting advice. Not affiliated with the Premier League or any club.
